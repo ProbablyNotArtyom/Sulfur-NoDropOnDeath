@@ -1,0 +1,7 @@
+assets/
+bin/
+obj/
+lib/*.dll
+
+/node_modules
+/wwwroot/node_modules
