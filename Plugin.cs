@@ -33,11 +33,38 @@ public class Plugin : BaseUnityPlugin
 //------------------------------------------------------------------------------
 // Harmony patches
 
-// Prefix patches PerfectRandom.Sulfur.Core.GameManager.ClearPlayerInventoryAndResources() to make it do nothing
-// This method is only called when the player dies and when the player exits to the main menu from within a level, both of which are cases we want to change
-// All other times the game wants to clear the inventory, it completely deletes the EquipmentManager and makes a new one, which this won't effect
-[HarmonyPatch(typeof(GameManager), "ClearPlayerInventoryAndResources")]
-public class Patch_NoDropOnDeath_ClearPlayerInventoryAndResources
+// Prefix patches PerfectRandom.Sulfur.Core.Items.LootManager.ClearAllResources() to make it do nothing
+// This method is called on MEDIUM and HARD difficulties to clear the player's ammo and sulfcoin
+[HarmonyPatch(typeof(LootManager), "ClearAllResources")]
+public class Patch_NoDropOnDeath_ClearAllResources
+{
+	[HarmonyPrefix]
+	public static bool Prefix()
+	{
+		Plugin.Logger.LogInfo("Intercepting attempt to clear player resources, skipping");
+		return false;	// Signal Harmony to completely skip the original method by returning false
+	}
+}
+
+// Prefix patches PerfectRandom.Sulfur.Core.Items.LootManager.ClearCoinsOnly() to make it do nothing
+// This method is called on EASY difficulty to clear the player's sulfcoin while keeping ammo
+[HarmonyPatch(typeof(LootManager), "ClearCoinsOnly")]
+public class Patch_NoDropOnDeath_ClearCoinsOnly
+{
+	[HarmonyPrefix]
+	public static bool Prefix()
+	{
+		Plugin.Logger.LogInfo("Intercepting attempt to clear player coins, skipping");
+		return false;	// Signal Harmony to completely skip the original method by returning false
+	}
+}
+
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+// Prefix patches PerfectRandom.Sulfur.Core.Items.LootManager.ClearBackpackAndPaperdoll() to make it do nothing
+// This method is called on HARD difficulty to handle death consequences
+[HarmonyPatch(typeof(LootManager), "ClearBackpackAndPaperdoll")]
+public class Patch_NoDropOnDeath_ClearBackpackAndPaperdoll
 {
 	[HarmonyPrefix]
 	public static bool Prefix()
@@ -46,6 +73,21 @@ public class Patch_NoDropOnDeath_ClearPlayerInventoryAndResources
 		return false;	// Signal Harmony to completely skip the original method by returning false
 	}
 }
+
+// Prefix patches PerfectRandom.Sulfur.Core.Items.LootManager.Patch_NoDropOnDeath_ClearBackpackOnly() to make it do nothing
+// This method is called on MEDIUM difficulty to handle death consequences
+[HarmonyPatch(typeof(LootManager), "ClearBackpackOnly")]
+public class Patch_NoDropOnDeath_ClearBackpackOnly
+{
+	[HarmonyPrefix]
+	public static bool Prefix()
+	{
+		Plugin.Logger.LogInfo("Intercepting attempt to clear player backpack, skipping");
+		return false;	// Signal Harmony to completely skip the original method by returning false
+	}
+}
+
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 // Patches PerfectRandom.Sulfur.Core.Items.LootManager.AddToChurchCollection() to make it do nothing
 // Since we never loose anything on death, there should never be a reason for the collection box to be filled
